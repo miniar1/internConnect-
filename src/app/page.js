@@ -1,103 +1,161 @@
-import Image from "next/image";
+'use client'
+import {React, useState} from "react";
+import axios from "axios";
+import { useForm } from 'react-hook-form';
+import {useRouter} from "next/navigation";
+import DashboardPage from "./dashboard/page";
+import {
+  Box,
+  TextField,
+  Button,
+  Typography,
+  Link,
+  Stack,
+  Paper,
+} from '@mui/material';
+import { Fade } from '@mui/material';
 
-export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
+export default function Page() {
+
+  const [isRegister, setIsRegister] = useState(false);
+  const {register, handleSubmit} = useForm();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const router = useRouter();
+  const onSubmit = async (data) => {
+     setLoading(true);
+      setError(null);
+  const endpoint = isRegister 
+    ? 'http://localhost:5001/api/register' 
+    : 'http://localhost:5001/api/login';
+   try{ const response = await fetch(endpoint, {
+         method: 'POST',
+         headers: {'Content-Type': 'application/json',},
+         credentials: 'include',
+         body: JSON.stringify(data),      
+    });
+  const result = await response.json();
+    if (isRegister) {
+      alert('Registration successful! Please log in.');
+      setIsRegister(false); // swap back to login
+    } else if(!response.ok){
+      alert(result.message || 'login failed');
+//} else{
+      localStorage.setItem('authToken', result.token);
+      alert('Login successful!');
+      router.push('/dashboard');
+  }
+  } catch(err){
+    alert(err.message || "Login failed");
+  }
+  finally{setLoading(false);
+  }
+};
+  
+   return (
+ <Box 
+   minHeight="100vh"
+      display="flex"
+      justifyContent="center"
+      alignItems="center"
+      sx={{
+    backgroundImage: "url('/Green iPad wallpaper (1).jpeg')",
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    width: "100%", 
+    height: "300px"}}
+    p={2}>
+  <Paper  
+  elevation={5}
+    sx={{
+      paddingLeft:"50px",
+      display: "flex",
+      width: "1000px",
+      height: "600px",
+      overflow: "hidden",
+      borderRadius:"35px",
+     backgroundColor:"rgba(217, 242, 216, 1)"}}>
+       <Box
+      sx={{
+        width: "45%",
+        backgroundImage: "url('/Progress_-removebg-preview.png')",
+       backgroundSize: "contain", // conserve les proportions
+    backgroundRepeat: "no-repeat",
+    backgroundPosition: "center",
+  
+
+      }}
+    />
+    
+     <Box
+      sx={{
+        flex: 1,
+        p: 4,
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        alignContent:"center",
+         maxWidth: 400, 
+         width: "100%",
+       
+      }}
+    >
+    <form onSubmit={handleSubmit(onSubmit)}>
+  <Fade in={true} timeout={500} key={isRegister}>
+    <Stack spacing={2}>
+      <Typography variant="h5" textAlign="center" color="rgba(34, 43, 34, 1)">
+        {isRegister ? "Register" : "Login"}
+      </Typography>
+
+      <TextField
+        label="E-mail"
+        {...register("email", { required: true })}
+        fullWidth
+      />
+
+      <TextField
+        label="Password"
+        type="password"
+        {...register("password", { required: true })}
+        fullWidth
+      />
+
+      {isRegister && (
+        <TextField
+          label="Confirm Password"
+          type="password"
+          {...register("confirmPassword", { required: true })}
+          fullWidth
         />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+      )}
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+      {!isRegister && (
+        <Link href="#" variant="body2" underline="hover" textAlign="center">
+          Forget Password?
+        </Link>
+      )}
+
+      <Button type="submit" variant="contained" sx={{ backgroundColor: "#3c543dff", color: "#fff", borderRadius: "12px", '&:hover': { backgroundColor: "#5c705cff" } }}>
+        {isRegister ? "Register" : "Login"}
+      </Button>
+
+      <Typography textAlign="center" fontSize={15}>
+        {isRegister ? "Already have an account?" : "Don't have an account?"}{" "}
+        <Link
+          href="#"
+          variant="body2"
+          underline="hover"
+          onClick={() => setIsRegister(!isRegister)}
         >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
-  );
-}
+          {isRegister ? "Login Now" : "Register Now"}
+        </Link>
+      </Typography>
+    </Stack>
+  </Fade>
+</form>
+
+    </Box>
+  </Paper>
+ </Box>
+    );
+};
